@@ -102,7 +102,8 @@ test.each([
   const options = { team: [], priorities: [], statuses: [], organizations: [] }
   vi.stubGlobal('fetch', async (url: string) => {
     const none = { rating_score: null, rating_comment: null, rating_token: null }
-    const body = url === '/api/options' ? options : { ...detail, ...none, ...rating }
+    let body: unknown = url === '/api/options' ? options : { ...detail, ...none, ...rating }
+    if (url.endsWith('/articles')) body = []
     return new Response(JSON.stringify(body))
   })
   render(

@@ -59,10 +59,11 @@ const options: Options = {
 }
 
 let current = ticket
-const fetchMock = vi.fn(
-  async (url: string, _init?: RequestInit) =>
-    new Response(JSON.stringify(url === '/api/options' ? options : current)),
-)
+const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+  let body: unknown = url === '/api/options' ? options : current
+  if (url.endsWith('/articles')) body = []
+  return new Response(JSON.stringify(body))
+})
 
 beforeEach(() => {
   current = ticket
