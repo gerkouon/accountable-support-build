@@ -20,6 +20,9 @@ const ticket: TicketDetail = {
   organization_name: 'Harbor & Pine',
   assignee_id: 2,
   assignee_name: 'Jordan Ellis',
+  rating_score: null,
+  rating_comment: null,
+  rating_token: null,
   entries: [
     entry(1, 'customer', { body: 'The printer is offline.' }),
     entry(2, 'assignee', { new_value: 'Jordan Ellis' }),

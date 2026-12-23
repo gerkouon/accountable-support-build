@@ -15,6 +15,10 @@ export interface Ticket {
   organization_name: string
   assignee_id: number | null
   assignee_name: string | null
+  rating_score: number | null
+  rating_comment: string | null
+  /** For the satisfaction page's link. Only solved tickets have one. */
+  rating_token: string | null
 }
 
 export interface Named {
@@ -40,6 +44,25 @@ export interface NewTicket {
   priority: Priority
   assignee_id: number | null
   message: string
+}
+
+/** What the customer sees on the satisfaction page. */
+export interface RatingPageData {
+  number: number
+  subject: string
+  contact_name: string
+  solved: boolean
+  score: number | null
+  comment: string | null
+}
+
+export class RequestError extends Error {
+  status: number
+
+  constructor(status: number) {
+    super(`Request failed (${status})`)
+    this.status = status
+  }
 }
 
 export type EntryKind = 'customer' | 'reply' | 'note' | 'status' | 'priority' | 'assignee'
@@ -69,7 +92,7 @@ export interface TicketChanges {
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, init)
-  if (!response.ok) throw new Error(`Request failed (${response.status})`)
+  if (!response.ok) throw new RequestError(response.status)
   return response.json() as Promise<T>
 }
 
