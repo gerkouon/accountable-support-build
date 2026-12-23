@@ -23,4 +23,4 @@ The first run downloads what is missing. Then open http://localhost:5180. Press 
 
 On a fresh copy, run `npm install` once before the test commands, unless `npm run dev` has already done it.
 
-So far Support lists tickets, with search, filters and sorting, and adds new ones. The knowledge base and dashboard pages are placeholders. The data is kept in `data/support.db`, and the sample dates count back from the day the database is filled.
+So far Support lists tickets, with search, filters and sorting, and adds new ones. Opening a ticket shows its conversation and history. There you can reply, add an internal note, record the customer's answer, and change the status, priority or assignee. A reply to a new ticket opens it, and so does the customer's answer to a ticket waiting on them. The knowledge base and dashboard pages are placeholders. The data is kept in `data/support.db`, and the sample dates count back from the day the database is filled.
