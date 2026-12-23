@@ -172,8 +172,28 @@ table {
 th,
 td {
   text-align: left;
-  padding: 0.65rem 0.6rem;
+  padding: 0.65rem 0.4rem;
   vertical-align: middle;
+}
+
+th.targets {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.targets {
+  white-space: nowrap;
+}
+
+td.targets span:first-child {
+  display: inline-block;
+  width: 3rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+td.targets div + div {
+  margin-top: 0.25rem;
 }
 
 th button {
@@ -199,7 +219,7 @@ td small {
 
 .subject {
   font-weight: 600;
-  min-width: 220px;
+  min-width: 180px;
 }
 
 .mono {
@@ -250,6 +270,25 @@ td small {
 
 .status-solved {
   background: #c4f3e5;
+}
+
+.sla-ok {
+  background: none;
+  padding-inline: 0;
+  font-weight: 400;
+}
+
+.sla-met {
+  background: #c4f3e5;
+}
+
+.sla-close {
+  background: var(--marigold);
+}
+
+.sla-breached {
+  background: var(--raspberry);
+  color: #fff;
 }
 
 .notice {

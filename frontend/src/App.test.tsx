@@ -18,6 +18,9 @@ const ticket: Ticket = {
   organization_name: 'Harbor & Pine',
   assignee_id: null,
   assignee_name: null,
+  reply_sla: { due_at: '2026-01-05T13:30:00Z', met_at: null, state: 'breached' },
+  solve_sla: { due_at: '2026-01-06T09:30:00Z', met_at: null, state: 'close' },
+  breached: true,
 }
 
 const options: Options = {
@@ -55,6 +58,20 @@ test('lands on the ticket list', async () => {
   expect(await screen.findByText('Front desk printer is offline')).toBeInTheDocument()
   expect(screen.getByRole('cell', { name: 'Unassigned' })).toBeInTheDocument()
   expect(screen.getByText('Showing 1 of 1 tickets')).toBeInTheDocument()
+})
+
+test('shows the time left and flags a breach', async () => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-01-06T07:00:00Z'))
+  open()
+  expect(await screen.findByText('Breached by 17h 30m')).toHaveClass('sla-breached')
+  expect(screen.getByText('2h 30m left')).toHaveClass('sla-close')
+  vi.restoreAllMocks()
+})
+
+test('filters to breached tickets', async () => {
+  const user = open()
+  await user.selectOptions(await screen.findByLabelText('SLA'), 'breached')
+  await waitFor(() => expect(lastUrl()).toBe('/api/tickets?sla=breached'))
 })
 
 test('sends the search, filters and sort to the API', async () => {

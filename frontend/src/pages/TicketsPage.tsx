@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { request, type Options, type TicketList } from '../api'
+import SlaStatus from '../components/SlaStatus'
 import { formatDateTime, PRIORITY_LABELS, STATUS_LABELS } from '../format'
 
 const COLUMNS = [
@@ -13,10 +14,19 @@ const COLUMNS = [
   { key: 'created', label: 'Created' },
 ]
 
+// Both targets share one column, after the sortable ones.
+const TARGETS = [
+  { key: 'reply_sla', label: 'Reply' },
+  { key: 'solve_sla', label: 'Solve' },
+] as const
+
+// Time left moves on, so the list is fetched again this often.
+const REFRESH_MS = 60_000
+
 // Columns where the first click shows the largest or newest first.
 const DESCENDING_FIRST = ['number', 'priority', 'created']
 
-const FILTERS = ['q', 'status', 'priority', 'organization', 'assignee']
+const FILTERS = ['q', 'status', 'priority', 'organization', 'assignee', 'sla']
 
 export default function TicketsPage() {
   // Search, filters and sort live in the address, so a refresh keeps them.
@@ -29,6 +39,12 @@ export default function TicketsPage() {
   const sort = params.get('sort') ?? 'created'
   const order = params.get('order') ?? 'desc'
   const query = params.toString()
+  const [tick, setTick] = useState(0)
+
+  useEffect(() => {
+    const timer = setInterval(() => setTick((count) => count + 1), REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     request<Options>('/options').then(setOptions, () => setFailed(true))
@@ -46,7 +62,7 @@ export default function TicketsPage() {
       },
     )
     return () => controller.abort()
-  }, [query])
+  }, [query, tick])
 
   function change(values: Record<string, string>) {
     setParams(
@@ -124,6 +140,7 @@ export default function TicketsPage() {
               ['none', 'Unassigned'],
               ...options.team.map((m): [string, string] => [String(m.id), m.name]),
             ])}
+            {filter('sla', 'SLA', [['breached', 'Breached']])}
           </>
         )}
         {filtered && (
@@ -167,6 +184,7 @@ export default function TicketsPage() {
                       </button>
                     </th>
                   ))}
+                  <th className="targets">SLA targets</th>
                 </tr>
               </thead>
               <tbody>
@@ -190,6 +208,14 @@ export default function TicketsPage() {
                     </td>
                     <td>{ticket.assignee_name ?? <span className="muted">Unassigned</span>}</td>
                     <td className="mono">{formatDateTime(ticket.created_at)}</td>
+                    <td className="targets">
+                      {TARGETS.map(({ key, label }) => (
+                        <div key={key}>
+                          <span>{label}</span>
+                          <SlaStatus target={ticket[key]} />
+                        </div>
+                      ))}
+                    </td>
                   </tr>
                 ))}
               </tbody>
