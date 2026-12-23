@@ -288,3 +288,97 @@ td small {
 .row.actions {
   align-items: center;
 }
+
+/* Customer satisfaction: the list column and the customer's own page. */
+.rating {
+  max-width: 200px;
+}
+
+.stars {
+  color: #c98a00;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.stars span {
+  color: var(--field);
+}
+
+main.rating-page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+.rating-page .logo {
+  color: var(--midnight);
+  font-size: 1.1rem;
+  padding: 0 0 1rem;
+}
+
+.rating-page .logo span {
+  color: #04805f;
+}
+
+.rating-card {
+  padding: 1.75rem;
+}
+
+.ticket-ref {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0 0 0.5rem;
+}
+
+fieldset label {
+  position: relative;
+  align-items: center;
+  text-align: center;
+  background: var(--page);
+  border-radius: 10px;
+  padding: 0.75rem 0.25rem;
+  cursor: pointer;
+}
+
+/* The radio button covers its tile, so the whole tile is the control. */
+fieldset input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+fieldset label:has(input:checked) {
+  background: var(--sea-green);
+}
+
+fieldset label:has(input:focus-visible) {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 2px;
+}
+
+fieldset .mono {
+  font-size: 1.4rem;
+}
+
+blockquote {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 1.25rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
