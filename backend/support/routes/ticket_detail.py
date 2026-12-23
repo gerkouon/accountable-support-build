@@ -10,6 +10,7 @@ from sqlalchemy import Connection, insert, select, update
 from support.db import contacts, entries, team_members, tickets
 from support.deps import Db
 from support.routes.tickets import Priority, Status, Text, ticket_rows
+from support.sla_targets import with_sla
 
 router = APIRouter()
 
@@ -37,7 +38,7 @@ def ticket_detail(db: Connection, number: int) -> dict:
         .where(entries.c.ticket_id == number)
         .order_by(entries.c.created_at, entries.c.id)
     ).mappings()
-    return {**ticket, "entries": [dict(entry) for entry in history]}
+    return {**with_sla(ticket, datetime.now(UTC)), "entries": [dict(entry) for entry in history]}
 
 
 def _add_entry(db: Connection, number: int, kind: str, at: datetime, **values) -> None:

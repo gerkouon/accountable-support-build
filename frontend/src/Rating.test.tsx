@@ -90,7 +90,15 @@ test.each([
   [{ rating_token: 'abc' }, 'Rating page'],
 ])('the ticket page shows the rating or the link', async (rating, text) => {
   const ticket = { number: 1150, subject: 'Printer', priority: 'high', status: 'solved' }
-  const detail = { ...ticket, created_at: '2026-01-05T09:30:00Z', entries: [], assignee_id: null }
+  const target = { due_at: '2026-01-05T13:30:00Z', met_at: null, state: 'ok' }
+  const detail = {
+    ...ticket,
+    created_at: '2026-01-05T09:30:00Z',
+    entries: [],
+    assignee_id: null,
+    reply_sla: target,
+    solve_sla: target,
+  }
   const options = { team: [], priorities: [], statuses: [], organizations: [] }
   vi.stubGlobal('fetch', async (url: string) => {
     const none = { rating_score: null, rating_comment: null, rating_token: null }

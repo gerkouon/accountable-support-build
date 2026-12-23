@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import {
   patchJson,
@@ -11,6 +11,7 @@ import {
   type TicketChanges,
   type TicketDetail,
 } from '../api'
+import SlaStatus from '../components/SlaStatus'
 import { formatDateTime, PRIORITY_LABELS, STATUS_LABELS } from '../format'
 import Rating from '../Rating'
 
@@ -27,6 +28,9 @@ const WRITE = [
 
 type WriteKind = (typeof WRITE)[number]['kind']
 
+// Time left moves on, so the ticket is fetched again this often.
+const REFRESH_MS = 60_000
+
 export default function TicketPage() {
   const { number } = useParams()
   // The key starts each ticket with a clean page.
@@ -41,6 +45,21 @@ function Ticket({ number }: { number: string }) {
   const [loadError, setLoadError] = useState('')
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
+  // Counts saves, so a refresh that started before one can't undo it.
+  const saves = useRef(0)
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const before = saves.current
+      request<TicketDetail>(`/tickets/${number}`).then(
+        (fresh) => {
+          if (saves.current === before) setTicket(fresh)
+        },
+        () => {}, // The ticket on screen stays until the next try.
+      )
+    }, REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [number])
 
   useEffect(() => {
     const failed = (error: Error) =>
@@ -57,8 +76,11 @@ function Ticket({ number }: { number: string }) {
   async function save(send: () => Promise<TicketDetail>) {
     setSaving(true)
     setSaveError('')
+    saves.current += 1
     try {
-      setTicket(await send())
+      const saved = await send()
+      saves.current += 1
+      setTicket(saved)
       return true
     } catch {
       setSaveError('Couldn’t save that. Try again.')
@@ -166,6 +188,20 @@ function Ticket({ number }: { number: string }) {
                 ))}
               </select>
             </label>
+          </div>
+
+          <div className="panel">
+            <h2>SLA targets</h2>
+            <dl>
+              <dt>First reply</dt>
+              <dd>
+                <SlaStatus target={ticket.reply_sla} />
+              </dd>
+              <dt>Solve</dt>
+              <dd>
+                <SlaStatus target={ticket.solve_sla} />
+              </dd>
+            </dl>
           </div>
 
           <div className="panel">

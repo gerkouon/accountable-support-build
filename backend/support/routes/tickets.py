@@ -20,6 +20,7 @@ from support.db import (
     tickets,
 )
 from support.deps import Db
+from support.sla_targets import with_sla
 
 router = APIRouter()
 
@@ -83,6 +84,7 @@ def list_tickets(
     priority: Priority | None = None,
     organization: int | None = None,
     assignee: Annotated[str | None, Query(pattern=r"^(none|\d+)$")] = None,
+    sla: Literal["breached"] | None = None,
     sort: SortColumn = "created",
     order: Literal["asc", "desc"] = "desc",
 ):
@@ -117,8 +119,13 @@ def list_tickets(
         columns = [column.nulls_last() for column in columns]
     query = query.order_by(*columns, tickets.c.id.desc())
 
+    now = datetime.now(UTC)
+    rows = [with_sla(row, now) for row in db.execute(query).mappings()]
+    if sla == "breached":
+        rows = [row for row in rows if row["breached"]]
+
     return {
-        "tickets": [dict(row) for row in db.execute(query).mappings()],
+        "tickets": rows,
         "total": db.scalar(select(func.count()).select_from(tickets)),
     }
 
@@ -162,4 +169,4 @@ def add_ticket(new: NewTicket, db: Db):
     )
     db.commit()
     row = db.execute(ticket_rows().where(tickets.c.id == number)).mappings().one()
-    return dict(row)
+    return with_sla(row, now)
