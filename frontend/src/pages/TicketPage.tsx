@@ -13,6 +13,7 @@ import {
 } from '../api'
 import SlaStatus from '../components/SlaStatus'
 import { formatDateTime, PRIORITY_LABELS, STATUS_LABELS } from '../format'
+import TicketArticles from '../knowledge/TicketArticles'
 import Rating from '../Rating'
 
 const WRITE = [
@@ -237,6 +238,8 @@ function Ticket({ number }: { number: string }) {
               <Rating ticket={ticket} />
             </div>
           )}
+
+          <TicketArticles number={ticket.number} />
         </aside>
       </div>
     </>

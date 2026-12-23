@@ -1,4 +1,6 @@
 import { NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
+import ArticleFormPage from './pages/ArticleFormPage'
+import ArticlePage from './pages/ArticlePage'
 import DashboardPage from './pages/DashboardPage'
 import KnowledgePage from './pages/KnowledgePage'
 import NewTicketPage from './pages/NewTicketPage'
@@ -52,6 +54,9 @@ export default function App() {
         <Route path="/tickets/new" element={<NewTicketPage />} />
         <Route path="/tickets/:number" element={<TicketPage />} />
         <Route path="/knowledge" element={<KnowledgePage />} />
+        <Route path="/knowledge/new" element={<ArticleFormPage />} />
+        <Route path="/knowledge/:id" element={<ArticlePage />} />
+        <Route path="/knowledge/:id/edit" element={<ArticleFormPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="*" element={<h1>Page not found</h1>} />
       </Route>
