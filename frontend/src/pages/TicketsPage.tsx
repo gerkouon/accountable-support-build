@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { request, type Options, type TicketList } from '../api'
 import SlaStatus from '../components/SlaStatus'
+import Rating from '../Rating'
 import { formatDateTime, PRIORITY_LABELS, STATUS_LABELS } from '../format'
 
 const COLUMNS = [
@@ -12,6 +13,7 @@ const COLUMNS = [
   { key: 'status', label: 'Status' },
   { key: 'assignee', label: 'Assignee' },
   { key: 'created', label: 'Created' },
+  { key: 'rating', label: 'Rating' },
 ]
 
 // Both targets share one column, after the sortable ones.
@@ -24,7 +26,7 @@ const TARGETS = [
 const REFRESH_MS = 60_000
 
 // Columns where the first click shows the largest or newest first.
-const DESCENDING_FIRST = ['number', 'priority', 'created']
+const DESCENDING_FIRST = ['number', 'priority', 'created', 'rating']
 
 const FILTERS = ['q', 'status', 'priority', 'organization', 'assignee', 'sla']
 
@@ -212,7 +214,10 @@ export default function TicketsPage() {
                       </span>
                     </td>
                     <td>{ticket.assignee_name ?? <span className="muted">Unassigned</span>}</td>
-                    <td className="mono">{formatDateTime(ticket.created_at)}</td>
+                    <td className="mono created">{formatDateTime(ticket.created_at)}</td>
+                    <td className="rating">
+                      <Rating ticket={ticket} />
+                    </td>
                     <td className="targets">
                       {TARGETS.map(({ key, label }) => (
                         <div key={key}>

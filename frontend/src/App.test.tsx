@@ -21,6 +21,9 @@ const ticket: Ticket = {
   reply_sla: { due_at: '2026-01-05T13:30:00Z', met_at: null, state: 'breached' },
   solve_sla: { due_at: '2026-01-06T09:30:00Z', met_at: null, state: 'close' },
   breached: true,
+  rating_score: null,
+  rating_comment: null,
+  rating_token: null,
 }
 
 const options: Options = {
@@ -66,6 +69,15 @@ test('shows the time left and flags a breach', async () => {
   expect(await screen.findByText('Breached by 17h 30m')).toHaveClass('sla-breached')
   expect(screen.getByText('2h 30m left')).toHaveClass('sla-close')
   vi.restoreAllMocks()
+})
+
+test('puts each cell under its own column heading', async () => {
+  open()
+  await screen.findByText('Front desk printer is offline')
+  const cells = screen.getAllByRole('row')[1].querySelectorAll('td')
+  const headings = screen.getAllByRole('columnheader').map((heading) => heading.textContent)
+  expect(cells).toHaveLength(headings.length)
+  expect(cells[headings.indexOf('SLA targets')]).toHaveTextContent('Reply')
 })
 
 test('filters to breached tickets', async () => {

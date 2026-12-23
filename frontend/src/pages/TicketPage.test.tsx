@@ -23,6 +23,9 @@ const ticket: TicketDetail = {
   reply_sla: { due_at: '2026-01-05T13:30:00Z', met_at: '2026-01-05T10:00:00Z', state: 'met' },
   solve_sla: { due_at: '2026-01-06T09:30:00Z', met_at: null, state: 'breached' },
   breached: true,
+  rating_score: null,
+  rating_comment: null,
+  rating_token: null,
   entries: [
     entry(1, 'customer', { body: 'The printer is offline.' }),
     entry(2, 'assignee', { new_value: 'Jordan Ellis' }),
