@@ -1,0 +1,57 @@
+.articles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.75rem;
+}
+
+.articles a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  height: 100%;
+  text-decoration: none;
+}
+
+.articles a:hover h2 {
+  text-decoration: underline;
+}
+
+.articles h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.articles p {
+  margin: 0;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.articles small {
+  color: var(--muted);
+  margin-top: auto;
+}
+
+.article,
+.article-form {
+  max-width: 760px;
+}
+
+.article h2 {
+  font-size: 1.1rem;
+  margin-top: 1.5rem;
+}
+
+.article-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  padding: 1.25rem 1.5rem;
+}
