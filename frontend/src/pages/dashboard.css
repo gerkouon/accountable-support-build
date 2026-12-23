@@ -1,0 +1,77 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+}
+
+.tile dt {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.tile dd {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+.tile-green {
+  background: var(--sea-green);
+}
+
+.tile-marigold {
+  background: var(--marigold);
+}
+
+.tile-coral {
+  background: var(--coral);
+}
+
+.tile-midnight {
+  background: var(--midnight);
+  color: #fff;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.chart h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.chart p {
+  margin: 0.2rem 0 0.75rem;
+}
+
+.chart.wide {
+  grid-column: 1 / -1;
+}
+
+.legend-name {
+  color: var(--midnight);
+  font-size: 0.85rem;
+}
+
+.chart summary {
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+.chart details table {
+  font-size: 0.85rem;
+}
