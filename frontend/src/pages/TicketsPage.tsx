@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { request, type Options, type TicketList } from '../api'
+import Rating from '../Rating'
 import { formatDateTime, PRIORITY_LABELS, STATUS_LABELS } from '../format'
 
 const COLUMNS = [
@@ -11,10 +12,11 @@ const COLUMNS = [
   { key: 'status', label: 'Status' },
   { key: 'assignee', label: 'Assignee' },
   { key: 'created', label: 'Created' },
+  { key: 'rating', label: 'Rating' },
 ]
 
 // Columns where the first click shows the largest or newest first.
-const DESCENDING_FIRST = ['number', 'priority', 'created']
+const DESCENDING_FIRST = ['number', 'priority', 'created', 'rating']
 
 const FILTERS = ['q', 'status', 'priority', 'organization', 'assignee']
 
@@ -195,6 +197,9 @@ export default function TicketsPage() {
                     </td>
                     <td>{ticket.assignee_name ?? <span className="muted">Unassigned</span>}</td>
                     <td className="mono">{formatDateTime(ticket.created_at)}</td>
+                    <td className="rating">
+                      <Rating ticket={ticket} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

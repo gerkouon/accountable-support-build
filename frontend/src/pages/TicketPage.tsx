@@ -12,6 +12,7 @@ import {
   type TicketDetail,
 } from '../api'
 import { formatDateTime, PRIORITY_LABELS, STATUS_LABELS } from '../format'
+import Rating from '../Rating'
 
 const WRITE = [
   { kind: 'reply', label: 'Reply', button: 'Add reply', field: 'Your reply to the customer' },
@@ -193,6 +194,13 @@ function Ticket({ number }: { number: string }) {
               </dd>
             </dl>
           </div>
+
+          {(ticket.rating_score !== null || ticket.rating_token) && (
+            <div className="panel rating-panel">
+              <h2>Customer rating</h2>
+              <Rating ticket={ticket} />
+            </div>
+          )}
         </aside>
       </div>
     </>

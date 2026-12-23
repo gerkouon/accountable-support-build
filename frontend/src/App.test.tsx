@@ -18,6 +18,9 @@ const ticket: Ticket = {
   organization_name: 'Harbor & Pine',
   assignee_id: null,
   assignee_name: null,
+  rating_score: null,
+  rating_comment: null,
+  rating_token: null,
 }
 
 const options: Options = {

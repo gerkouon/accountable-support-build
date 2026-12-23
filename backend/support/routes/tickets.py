@@ -15,6 +15,7 @@ from support.db import (
     contacts,
     entries,
     organizations,
+    ratings,
     team_members,
     tickets,
 )
@@ -25,7 +26,7 @@ router = APIRouter()
 Priority = Literal["low", "normal", "high", "urgent"]
 Status = Literal["new", "open", "waiting", "solved"]
 SortColumn = Literal[
-    "number", "subject", "customer", "priority", "status", "assignee", "created"
+    "number", "subject", "customer", "priority", "status", "assignee", "created", "rating"
 ]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
@@ -42,6 +43,7 @@ SORT_BY: dict[str, list[ColumnElement]] = {
     "status": [_rank(tickets.c.status, STATUSES)],
     "assignee": [func.lower(team_members.c.name)],
     "created": [tickets.c.created_at],
+    "rating": [ratings.c.score],
 }
 
 
@@ -61,10 +63,15 @@ def ticket_rows():
         organizations.c.name.label("organization_name"),
         team_members.c.id.label("assignee_id"),
         team_members.c.name.label("assignee_name"),
+        ratings.c.score.label("rating_score"),
+        ratings.c.comment.label("rating_comment"),
+        # Only a solved ticket has a satisfaction page to link to.
+        case((tickets.c.status == "solved", tickets.c.rating_token)).label("rating_token"),
     ).select_from(
         tickets.join(contacts)
         .join(organizations)
         .outerjoin(team_members, tickets.c.assignee_id == team_members.c.id)
+        .outerjoin(ratings, ratings.c.ticket_id == tickets.c.id)
     )
 
 
@@ -105,6 +112,9 @@ def list_tickets(
         query = query.where(tickets.c.assignee_id == int(assignee))
 
     columns = [c.desc() if order == "desc" else c.asc() for c in SORT_BY[sort]]
+    if sort == "rating":
+        # Tickets with no rating go last in both directions.
+        columns = [column.nulls_last() for column in columns]
     query = query.order_by(*columns, tickets.c.id.desc())
 
     return {

@@ -2,6 +2,7 @@ import { NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import DashboardPage from './pages/DashboardPage'
 import KnowledgePage from './pages/KnowledgePage'
 import NewTicketPage from './pages/NewTicketPage'
+import RatingPage from './pages/RatingPage'
 import TicketPage from './pages/TicketPage'
 import TicketsPage from './pages/TicketsPage'
 
@@ -43,6 +44,8 @@ function Layout() {
 export default function App() {
   return (
     <Routes>
+      {/* The customer's page, with no way into the team's screens. */}
+      <Route path="/rate/:token" element={<RatingPage />} />
       {/* Pages inside this route have the sidebar. */}
       <Route element={<Layout />}>
         <Route path="/" element={<TicketsPage />} />
