@@ -449,3 +449,104 @@ dd {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* Customer satisfaction: the list column and the customer's own page. */
+.rating {
+  max-width: 200px;
+}
+
+.stars {
+  color: #c98a00;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.stars span {
+  color: var(--field);
+}
+
+main.rating-page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 2.5rem 1rem;
+}
+
+.rating-page .logo {
+  color: var(--midnight);
+  font-size: 1.1rem;
+  padding: 0 0 1rem;
+}
+
+.rating-page .logo span {
+  color: #04805f;
+}
+
+.rating-card {
+  padding: 1.75rem;
+}
+
+.ticket-ref {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.rating-card fieldset {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.rating-card legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0 0 0.5rem;
+}
+
+.rating-card fieldset label {
+  position: relative;
+  align-items: center;
+  text-align: center;
+  background: var(--page);
+  border-radius: 10px;
+  padding: 0.75rem 0.25rem;
+  cursor: pointer;
+}
+
+/* The radio button covers its tile, so the whole tile is the control. */
+.rating-card fieldset input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rating-card fieldset label:has(input:checked) {
+  background: var(--sea-green);
+}
+
+.rating-card fieldset label:has(input:focus-visible) {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 2px;
+}
+
+.rating-card fieldset .mono {
+  font-size: 1.4rem;
+}
+
+.rating-card blockquote {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 1.25rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rating-panel small {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
