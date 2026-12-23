@@ -20,6 +20,9 @@ const ticket: TicketDetail = {
   organization_name: 'Harbor & Pine',
   assignee_id: 2,
   assignee_name: 'Jordan Ellis',
+  reply_sla: { due_at: '2026-01-05T13:30:00Z', met_at: '2026-01-05T10:00:00Z', state: 'met' },
+  solve_sla: { due_at: '2026-01-06T09:30:00Z', met_at: null, state: 'breached' },
+  breached: true,
   rating_score: null,
   rating_comment: null,
   rating_token: null,
@@ -120,4 +123,16 @@ test('only takes the customer’s answer on an unassigned ticket', async () => {
   expect(await screen.findByRole('radio', { name: 'Reply' })).toBeDisabled()
   expect(screen.getByRole('radio', { name: 'Customer’s answer' })).toBeChecked()
   expect(screen.getByRole('button', { name: 'Record answer' })).toBeDisabled()
+})
+
+test('shows where the ticket stands against its targets', async () => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-01-06T11:30:00Z'))
+  render(
+    <MemoryRouter initialEntries={['/tickets/1150']}>
+      <App />
+    </MemoryRouter>,
+  )
+  expect(await screen.findByText('Met')).toHaveClass('sla-met')
+  expect(screen.getByText('Breached by 2h')).toHaveClass('sla-breached')
+  vi.restoreAllMocks()
 })
