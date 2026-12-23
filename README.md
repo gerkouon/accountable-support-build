@@ -6,4 +6,21 @@ Make your own copy with **Use this template** rather than a fork. The steps are 
 
 ## Running the app
 
-Nothing to run yet. The agents fill this in as they build the app.
+You need Node.js 24 or later ([nodejs.org](https://nodejs.org)) and uv ([install guide](https://docs.astral.sh/uv/getting-started/installation/)). uv fetches Python 3.12 itself.
+
+```
+npm run dev
+```
+
+The first run downloads what is missing. Then open http://localhost:5180. Press Ctrl+C to stop.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the app |
+| `npm test` | Runs the unit tests and the end-to-end tests (needs Google Chrome) |
+| `npm run check:quick` | Runs the type checks and the unit tests |
+| `npm run seed` | Resets the data to the sample data, after asking |
+
+On a fresh copy, run `npm install` once before the test commands, unless `npm run dev` has already done it.
+
+So far Support lists tickets, with search, filters and sorting, and adds new ones. The knowledge base and dashboard pages are placeholders. The data is kept in `data/support.db`, and the sample dates count back from the day the database is filled.
