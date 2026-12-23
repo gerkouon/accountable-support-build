@@ -74,3 +74,14 @@ def test_a_new_ticket_has_its_targets(client):
     ).json()
     assert ticket["reply_sla"]["state"] == ticket["solve_sla"]["state"] == "ok"
     assert not ticket["breached"]
+
+
+def test_the_ticket_page_has_the_targets_and_follows_a_priority_change(client):
+    ticket = client.post(
+        "/api/tickets",
+        json={"subject": "Till", "contact_id": 1, "priority": "low", "message": "Stuck."},
+    ).json()
+    url = f"/api/tickets/{ticket['number']}"
+    before = client.get(url).json()["solve_sla"]["due_at"]
+    after = client.patch(url, json={"priority": "urgent"}).json()["solve_sla"]["due_at"]
+    assert datetime.fromisoformat(before) - datetime.fromisoformat(after) == 164 * HOUR

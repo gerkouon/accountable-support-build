@@ -31,7 +31,8 @@ const FILTERS = ['q', 'status', 'priority', 'organization', 'assignee', 'sla']
 export default function TicketsPage() {
   // Search, filters and sort live in the address, so a refresh keeps them.
   const [params, setParams] = useSearchParams()
-  const added = (useLocation().state as { added?: number } | null)?.added
+  const location = useLocation()
+  const added = (location.state as { added?: number } | null)?.added
   const [options, setOptions] = useState<Options>()
   const [list, setList] = useState<TicketList>()
   const [failed, setFailed] = useState(false)
@@ -191,7 +192,11 @@ export default function TicketsPage() {
                 {list.tickets.map((ticket) => (
                   <tr key={ticket.number}>
                     <td className="mono">#{ticket.number}</td>
-                    <td className="subject">{ticket.subject}</td>
+                    <td className="subject">
+                      <Link to={`/tickets/${ticket.number}`} state={{ list: location.search }}>
+                        {ticket.subject}
+                      </Link>
+                    </td>
                     <td>
                       {ticket.organization_name}
                       <small>{ticket.contact_name}</small>
