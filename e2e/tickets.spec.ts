@@ -6,6 +6,16 @@ test('lands on the ticket list with sample data', async ({ page }) => {
   await expect(page.getByText('Showing 150 of 150 tickets')).toBeVisible()
 })
 
+test('shows the targets and filters to breached tickets', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('columnheader', { name: 'SLA targets' })).toBeVisible()
+  await page.getByLabel('SLA').selectOption('breached')
+  await expect(page.getByText(/Showing \d+ of 150 tickets/)).not.toContainText('Showing 150')
+  const rows = page.locator('tbody tr')
+  await expect(rows.first()).toContainText('Breached by')
+  expect(await rows.filter({ hasNotText: 'Breached by' }).count()).toBe(0)
+})
+
 test('adds a ticket that is still there after a refresh', async ({ page }) => {
   const subject = 'Till drawer will not open'
   await page.goto('/')

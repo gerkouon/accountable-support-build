@@ -1,6 +1,12 @@
 export type Priority = 'low' | 'normal' | 'high' | 'urgent'
 export type Status = 'new' | 'open' | 'waiting' | 'solved'
 
+export interface SlaTarget {
+  due_at: string
+  met_at: string | null
+  state: 'ok' | 'close' | 'met' | 'breached'
+}
+
 export interface Ticket {
   number: number
   subject: string
@@ -15,6 +21,9 @@ export interface Ticket {
   organization_name: string
   assignee_id: number | null
   assignee_name: string | null
+  reply_sla: SlaTarget
+  solve_sla: SlaTarget
+  breached: boolean
   rating_score: number | null
   rating_comment: string | null
   /** For the satisfaction page's link. Only solved tickets have one. */

@@ -9,7 +9,7 @@ from sqlalchemy import Connection, select
 
 from support.db import PRIORITIES, ratings, tickets
 from support.deps import Db
-from support.sla_targets import REPLY_TARGETS, SOLVE_TARGETS
+from support.sla_targets import REPLY_TARGETS, SOLVE_TARGETS, with_sla
 
 router = APIRouter()
 
@@ -56,10 +56,10 @@ def summarise(db: Connection, now: datetime) -> dict:
             reply_times[priority].append(ticket.first_replied_at - ticket.created_at)
         if ticket.solved_at:
             solve_times[priority].append(ticket.solved_at - ticket.created_at)
-        # A target is breached when it was met late, or is still unmet and past due.
-        replied = ticket.first_replied_at or ticket.solved_at
-        late_reply = (replied or now) - ticket.created_at > REPLY_TARGETS[priority]
-        late_solve = (ticket.solved_at or now) - ticket.created_at > SOLVE_TARGETS[priority]
+        # The same rule as the ticket list and page.
+        sla = with_sla(ticket._mapping, now)
+        late_reply = sla["reply_sla"]["state"] == "breached"
+        late_solve = sla["solve_sla"]["state"] == "breached"
         reply_breaches[priority] += late_reply
         solve_breaches[priority] += late_solve
         if ticket.status != "solved":

@@ -10,6 +10,8 @@ test('replies to a ticket and solves it, and it is all still there after a refre
   await assignee.selectOption({ index: 1 })
   await expect(assignee).toBeEnabled()
 
+  await expect(page.getByRole('heading', { name: 'SLA targets' })).toBeVisible()
+
   await page.getByRole('textbox').fill('We are looking into it now.')
   await page.getByRole('button', { name: 'Add reply' }).click()
   await expect(conversation.getByText('We are looking into it now.')).toBeVisible()
