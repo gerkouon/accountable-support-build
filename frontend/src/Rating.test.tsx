@@ -84,3 +84,24 @@ test('shows a rating and comment, or the link to the page', () => {
   show({ rating_token: 'def' })
   expect(screen.getByRole('link', { name: 'Rating page' })).toHaveAttribute('href', '/rate/def')
 })
+
+test.each([
+  [{ rating_score: 5, rating_comment: 'Great.' }, 'Great.'],
+  [{ rating_token: 'abc' }, 'Rating page'],
+])('the ticket page shows the rating or the link', async (rating, text) => {
+  const ticket = { number: 1150, subject: 'Printer', priority: 'high', status: 'solved' }
+  const detail = { ...ticket, created_at: '2026-01-05T09:30:00Z', entries: [], assignee_id: null }
+  const options = { team: [], priorities: [], statuses: [], organizations: [] }
+  vi.stubGlobal('fetch', async (url: string) => {
+    const none = { rating_score: null, rating_comment: null, rating_token: null }
+    const body = url === '/api/options' ? options : { ...detail, ...none, ...rating }
+    return new Response(JSON.stringify(body))
+  })
+  render(
+    <MemoryRouter initialEntries={['/tickets/1150']}>
+      <App />
+    </MemoryRouter>,
+  )
+  expect(await screen.findByRole('heading', { name: 'Customer rating' })).toBeInTheDocument()
+  expect(screen.getByText(text)).toBeInTheDocument()
+})

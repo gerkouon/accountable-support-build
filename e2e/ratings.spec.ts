@@ -18,4 +18,8 @@ test('a solved ticket can be rated, and the rating shows in the list', async ({ 
   const row = page.getByRole('row').filter({ hasText: number })
   await expect(row.getByRole('img', { name: 'Rated 5 out of 5' })).toBeVisible()
   await expect(row).toContainText('Quick fix, thank you.')
+
+  await row.getByRole('cell').nth(1).getByRole('link').click()
+  await expect(page.getByRole('heading', { name: 'Customer rating' })).toBeVisible()
+  await expect(page.getByText('Quick fix, thank you.')).toBeVisible()
 })

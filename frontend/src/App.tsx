@@ -1,8 +1,9 @@
-import { NavLink, Outlet, Route, Routes } from 'react-router'
+import { NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import DashboardPage from './pages/DashboardPage'
 import KnowledgePage from './pages/KnowledgePage'
 import NewTicketPage from './pages/NewTicketPage'
 import RatingPage from './pages/RatingPage'
+import TicketPage from './pages/TicketPage'
 import TicketsPage from './pages/TicketsPage'
 
 const NAV = [
@@ -12,6 +13,8 @@ const NAV = [
 ]
 
 function Layout() {
+  // Ticket pages belong to Tickets, whose own address is just "/".
+  const onTicket = useLocation().pathname.startsWith('/tickets/')
   return (
     <div className="app">
       <nav className="sidebar" aria-label="Main">
@@ -19,7 +22,14 @@ function Layout() {
           Accountable <span>Support</span>
         </div>
         {NAV.map(({ to, label }) => (
-          <NavLink key={to} to={to} end={to === '/'}>
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/'}
+            className={({ isActive }) =>
+              isActive || (to === '/' && onTicket) ? 'active' : ''
+            }
+          >
             {label}
           </NavLink>
         ))}
@@ -40,6 +50,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<TicketsPage />} />
         <Route path="/tickets/new" element={<NewTicketPage />} />
+        <Route path="/tickets/:number" element={<TicketPage />} />
         <Route path="/knowledge" element={<KnowledgePage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="*" element={<h1>Page not found</h1>} />
