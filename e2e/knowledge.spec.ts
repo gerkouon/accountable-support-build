@@ -20,3 +20,19 @@ test('writes, finds and edits an article that is still there after a refresh', a
   await page.getByRole('link', { name: /Restarting a frozen card reader/ }).click()
   await expect(page.getByRole('heading', { name: '0 linked tickets' })).toBeVisible()
 })
+
+test('links an article to a ticket, and the article shows the ticket', async ({ page }) => {
+  await page.goto('/tickets/1001')
+  const panel = page.getByRole('region', { name: 'Articles' })
+  await panel.getByLabel('Find an article to link').fill('restoring a file from backup')
+  const link = panel.getByRole('button', { name: 'Link Restoring a file from backup' })
+  const unlink = panel.getByRole('button', { name: 'Unlink Restoring a file from backup' })
+  // The sample data may have linked it already.
+  await expect(link.or(unlink).first()).toBeVisible()
+  if (await link.isVisible()) await link.click()
+
+  await page.reload()
+  await expect(unlink).toBeVisible()
+  await panel.getByRole('link', { name: 'Restoring a file from backup' }).click()
+  await expect(page.getByRole('cell', { name: '#1001' })).toBeVisible()
+})

@@ -54,7 +54,9 @@ export default function ArticlePage() {
                   {article.tickets.map((ticket) => (
                     <tr key={ticket.number}>
                       <td className="mono">#{ticket.number}</td>
-                      <td className="subject">{ticket.subject}</td>
+                      <td className="subject">
+                        <Link to={`/tickets/${ticket.number}`}>{ticket.subject}</Link>
+                      </td>
                       <td>{ticket.organization_name}</td>
                       <td>
                         <span className={`tag status-${ticket.status}`}>

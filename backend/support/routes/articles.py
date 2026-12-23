@@ -114,9 +114,7 @@ def change_article(article_id: int, changed: Article, db: Db):
     return _article(db, article_id)
 
 
-@router.get("/tickets/{number}/articles")
-def linked_articles(number: int, db: Db):
-    _require_ticket(db, number)
+def _linked(db: Connection, number: int) -> list[dict]:
     query = _summaries().where(
         articles.c.id.in_(
             select(ticket_articles.c.article_id).where(
@@ -127,13 +125,20 @@ def linked_articles(number: int, db: Db):
     return [dict(row) for row in db.execute(query).mappings()]
 
 
+@router.get("/tickets/{number}/articles")
+def linked_articles(number: int, db: Db):
+    _require_ticket(db, number)
+    return _linked(db, number)
+
+
 def _link(number: int, article_id: int):
     return (ticket_articles.c.ticket_id == number) & (
         ticket_articles.c.article_id == article_id
     )
 
 
-@router.put("/tickets/{number}/articles/{article_id}", status_code=204)
+# Linking and unlinking answer with the ticket's articles as they now are.
+@router.put("/tickets/{number}/articles/{article_id}")
 def link_article(number: int, article_id: int, db: Db):
     """Linking an article that is already linked changes nothing."""
     _require_ticket(db, number)
@@ -143,9 +148,11 @@ def link_article(number: int, article_id: int, db: Db):
             insert(ticket_articles).values(ticket_id=number, article_id=article_id)
         )
         db.commit()
+    return _linked(db, number)
 
 
-@router.delete("/tickets/{number}/articles/{article_id}", status_code=204)
+@router.delete("/tickets/{number}/articles/{article_id}")
 def unlink_article(number: int, article_id: int, db: Db):
     db.execute(delete(ticket_articles).where(_link(number, article_id)))
     db.commit()
+    return _linked(db, number)

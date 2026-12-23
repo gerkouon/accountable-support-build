@@ -42,16 +42,49 @@ export interface NewTicket {
   message: string
 }
 
+export type EntryKind = 'customer' | 'reply' | 'note' | 'status' | 'priority' | 'assignee'
+
+export interface Entry {
+  id: number
+  kind: EntryKind
+  body: string | null
+  // For changes: status or priority codes, or the assignee's name. null = nobody.
+  old_value: string | null
+  new_value: string | null
+  created_at: string
+  author_name: string | null
+}
+
+export interface TicketDetail extends Ticket {
+  contact_email: string
+  contact_job_title: string
+  entries: Entry[]
+}
+
+export interface TicketChanges {
+  status?: Status
+  priority?: Priority
+  assignee_id?: number | null
+}
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, init)
   if (!response.ok) throw new Error(`Request failed (${response.status})`)
   return response.json() as Promise<T>
 }
 
-export function postJson<T>(path: string, body: unknown): Promise<T> {
+function sendJson<T>(method: string, path: string, body: unknown): Promise<T> {
   return request<T>(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
+}
+
+export function postJson<T>(path: string, body: unknown): Promise<T> {
+  return sendJson<T>('POST', path, body)
+}
+
+export function patchJson<T>(path: string, body: unknown): Promise<T> {
+  return sendJson<T>('PATCH', path, body)
 }

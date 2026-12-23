@@ -83,12 +83,12 @@ def test_links_and_unlinks(client):
     article = client.post("/api/articles", json=new_article()).json()
     url = f"/api/tickets/1001/articles/{article['id']}"
     for _ in range(2):
-        assert client.put(url).status_code == 204
+        assert client.put(url).status_code == 200
     linked = client.get("/api/tickets/1001/articles").json()
     assert [a["id"] for a in linked].count(article["id"]) == 1
     tickets = client.get(f"/api/articles/{article['id']}").json()["tickets"]
     assert [t["number"] for t in tickets] == [1001]
 
-    assert client.delete(url).status_code == 204
-    linked = client.get("/api/tickets/1001/articles").json()
+    linked = client.delete(url).json()
+    assert linked == client.get("/api/tickets/1001/articles").json()
     assert article["id"] not in [a["id"] for a in linked]
